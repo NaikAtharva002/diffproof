@@ -48,6 +48,8 @@ class SmellFinding:
 class TestMetrics:
     """Per-test-file quantitative test signal metrics."""
 
+    __test__ = False
+
     file_path: str
     language: str
     test_count: int

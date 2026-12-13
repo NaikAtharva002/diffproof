@@ -25,7 +25,10 @@ TRIVIAL_EXPECT_RE = re.compile(
     r"expect\s*\(\s*(true|false|\d+|['\"][^'\"]+['\"])\s*\)\s*\.\s*(?:toBe|toEqual|toStrictEqual)\s*\(\s*\1\s*\)"
 )
 CATCH_BLOCK_RE = re.compile(r"\bcatch\s*(?:\([^)]*\))?\s*\{")
-CALL_RE = re.compile(r"\b([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)\s*\(")
+MOCK_ASSIGN_RE = re.compile(
+    r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:vi|jest|sinon)\s*\.\s*(?:fn|spyOn|stub|spy|mock)\b"
+)
+CALL_RE = re.compile(r"(?<!\.)\b([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)\s*\(")
 
 JS_IGNORED_CALLS = frozenset({
     "if",
@@ -167,16 +170,23 @@ def analyze_js_test_file(file_path: Path, rel_path: str) -> TestMetrics:
 
     for test_name, start_line, raw_body, masked_body in blocks:
         assertions = len(ASSERT_RE.findall(masked_body))
+        mock_vars = {m.group(1) for m in MOCK_ASSIGN_RE.finditer(masked_body)}
         mock_setups = len(MOCK_SETUP_RE.findall(masked_body))
         mock_assertions = len(MOCK_ASSERT_RE.findall(raw_body))
-        mock_activity = mock_setups + mock_assertions
 
-        real_calls = sum(
-            1
-            for call_match in CALL_RE.finditer(masked_body)
-            if call_match.group(1) not in JS_IGNORED_CALLS
-            and not call_match.group(1).startswith(("expect", "assert"))
-        )
+        real_calls = 0
+        mock_var_calls = 0
+        for call_match in CALL_RE.finditer(masked_body):
+            callee = call_match.group(1)
+            head = callee.split(".")[0]
+            if callee in JS_IGNORED_CALLS or callee.startswith(("expect", "assert")):
+                continue
+            if head in mock_vars:
+                mock_var_calls += 1
+                continue
+            real_calls += 1
+
+        mock_activity = mock_setups + mock_assertions + mock_var_calls
 
         total_assertions += assertions
         total_mocks += mock_activity
