@@ -1,0 +1,3 @@
+# Runtime dependencies: none (pure Python standard library >=3.11)
+# Development / verification dependencies:
+pytest>=8.0

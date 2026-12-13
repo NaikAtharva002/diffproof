@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diffproof"
+version = "0.1.0"
+description = "Diff-scoped test confidence, mock-blindspot, and selective micro-mutation verifier for Python and JS/TS repositories."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Atharva Naik"}
+]
+keywords = ["testing", "mutation-testing", "ast", "static-analysis", "code-quality", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+diffproof = "diffproof.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["diffproof*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
