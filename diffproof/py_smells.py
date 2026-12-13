@@ -216,11 +216,7 @@ class _TestBodyVisitor(ast.NodeVisitor):
             if isinstance(item.context_expr, ast.Call):
                 dotted = _dotted_name(item.context_expr.func)
                 tail = dotted.split(".")[-1]
-                if tail in EXCEPTION_CTX_NAMES:
-                    self.assertions += 1
-                    self.real_assertions += 1
-                elif tail == "patch" or dotted.endswith(".patch"):
-                    self.mock_setups += 1
+                if tail == "patch" or dotted.endswith(".patch"):
                     if isinstance(item.optional_vars, ast.Name):
                         self.mock_vars.add(item.optional_vars.id)
         self.generic_visit(node)

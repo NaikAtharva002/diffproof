@@ -127,8 +127,7 @@ def _extract_test_blocks(source: str, masked: str) -> list[tuple[str, int, str, 
     """Return list of (test_name, start_line, raw_body, masked_body)."""
     blocks: list[tuple[str, int, str, str]] = []
     for match in TEST_CALL_RE.finditer(source):
-        prefix = source[max(0, match.start() - 20) : match.start() + 15]
-        if SKIP_CALL_RE.search(prefix):
+        if SKIP_CALL_RE.search(match.group(0)):
             continue
         test_name = match.group(2).strip() or "<anonymous>"
         # Find opening brace of callback after the comma in masked text
